@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Value Comparison Challenge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --ink:#172033;
+      --sub:#5c667a;
+      --muted:#7c879b;
+      --line:#dce3ee;
+      --accent:#3157c8;
+      --accent2:#6d5bd0;
+      --accent-soft:#eef2ff;
+      --good:#157a47;
+      --good-soft:#eaf8f0;
+      --warn:#9a5b00;
+      --warn-soft:#fff5dd;
+      --danger:#b42318;
+      --danger-soft:#fff0ee;
+      --shadow:0 14px 38px rgba(28,39,64,.09);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#eef3ff 0,#f7f9fc 280px,var(--bg) 100%);
+      color:var(--ink);
+    }
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    img{max-width:100%;display:block}
+    .hidden{display:none!important}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    .app{min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      background:rgba(247,249,252,.96);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+      box-shadow:0 6px 20px rgba(31,49,89,.05);
+    }
+    .topbar__inner{max-width:1040px;margin:0 auto;padding:14px 20px 12px}
+    .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+    .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+    h1{font-size:clamp(1.35rem,2vw,1.8rem);line-height:1.15;margin:0}
+    .subtitle{margin:5px 0 0;color:var(--sub);font-size:.94rem}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+    .progress-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:11px}
+    .bar{height:9px;border-radius:999px;background:#dce4f3;overflow:hidden}
+    .bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s ease}
+    .progress-text{color:var(--sub);font-size:.86rem;white-space:nowrap}
+
+    main{width:100%;max-width:1040px;margin:0 auto;padding:22px 20px 48px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .section{padding:22px}
+    .hero{padding:24px;background:linear-gradient(135deg,#3157c8,#6d5bd0);color:white;border:0}
+    .hero h2{margin:0 0 8px;font-size:1.55rem}
+    .hero p{margin:0;max-width:760px;color:rgba(255,255,255,.92)}
+    .hero .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+    .step-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:700}
+    .step-chip span{display:block;font-size:.74rem;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.05em}
+
+    .identity{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:16px}
+    label{display:block;font-weight:750;margin-bottom:6px}
+    input[type="text"],input[type="url"],input[type="date"],textarea{
+      width:100%;border:1px solid #cfd8e6;background:#fbfcfe;color:var(--ink);
+      border-radius:12px;padding:11px 12px;outline:none;
+    }
+    input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(49,87,200,.12);background:white}
+    textarea{min-height:92px;resize:vertical}
+
+    .round-card{margin-top:18px;overflow:hidden}
+    .round-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:#fcfdff}
+    .round-title{margin:0;font-size:1.25rem}
+    .round-kicker{margin:3px 0 0;color:var(--sub);font-size:.92rem}
+    .score-pill{flex:0 0 auto;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:7px 11px;font-weight:800;font-size:.84rem}
+
+    .stage{padding:22px}
+    .stage-label{display:flex;align-items:center;gap:9px;font-weight:850;font-size:1rem;margin-bottom:7px}
+    .stage-num{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink);color:white;font-size:.82rem}
+    .stage-note{margin:0 0 16px;color:var(--sub)}
+
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .choice{position:relative;border:2px solid var(--line);border-radius:16px;background:white;overflow:hidden;transition:.15s ease;cursor:pointer}
+    .choice:hover{transform:translateY(-1px);border-color:#aebcdf}
+    .choice.selected{border-color:var(--accent);box-shadow:0 0 0 4px rgba(49,87,200,.10)}
+    .choice input{position:absolute;opacity:0;pointer-events:none}
+    .choice__img{
+      aspect-ratio:4/3;
+      width:100%;
+      background:#f6f8fc;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      border-bottom:1px solid var(--line);
+      overflow:hidden;
+      position:relative;
+    }
+    .choice__img img{
+      display:block;
+      width:100%;
+      height:100%;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      object-position:center center;
+      margin:auto;
+    }
+    .choice__body{padding:13px 14px 15px;background:#fff;position:relative;z-index:1}
+    .choice__name{font-weight:800;line-height:1.3}
+    .choice__tag{margin-top:5px;color:var(--sub);font-size:.87rem}
+
+    .research-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .research-panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfcfe}
+    .research-panel h3{margin:0 0 12px;font-size:1rem}
+    .field{margin-top:11px}
+    .field:first-of-type{margin-top:0}
+    .hint{color:var(--muted);font-size:.84rem;margin:6px 0 0}
+    .validation{margin-top:12px;min-height:1.4em;font-size:.9rem;font-weight:650}
+    .validation.good{color:var(--good)}
+    .validation.bad{color:var(--danger)}
+
+    .btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:10px 15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn:hover{filter:brightness(.985)}
+    .btn:disabled{opacity:.48;cursor:not-allowed}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+    .btn-soft{background:var(--accent-soft);color:var(--accent);border-color:#d8e0ff}
+    .btn-danger{background:var(--danger-soft);color:var(--danger);border-color:#ffd5cf}
+    .stage-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+
+    .reveal-box{border:1px solid #cfe8da;background:linear-gradient(180deg,#f4fbf7,#edf8f2);border-radius:16px;padding:17px}
+    .reveal-box.surprise{border-color:#f0d8ad;background:linear-gradient(180deg,#fffaf0,#fff4df)}
+    .reveal-head{display:flex;gap:10px;align-items:flex-start}
+    .reveal-icon{font-size:1.65rem;line-height:1}
+    .reveal-head h3{margin:0;font-size:1.12rem}
+    .reveal-head p{margin:3px 0 0;color:var(--sub)}
+    .price-strip{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:15px}
+    .price-card{background:white;border:1px solid rgba(70,110,85,.18);border-radius:12px;padding:12px;text-align:center}
+    .price-name{font-size:.82rem;color:var(--sub);line-height:1.25}
+    .price-value{font-size:1.28rem;font-weight:900;margin-top:3px}
+    .vs{font-weight:900;color:var(--muted)}
+    .difference{margin:12px 0 0;text-align:center;font-weight:800}
+
+    .value-explainer{background:#f7f8ff;border:1px solid #dfe4ff;border-left:5px solid var(--accent2);border-radius:13px;padding:13px 14px;margin-bottom:14px;color:#3d4660}
+    .value-explainer strong{color:var(--ink)}
+    .value-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .value-option{position:relative;border:1.5px solid var(--line);border-radius:13px;padding:13px;background:white;cursor:pointer;font-weight:750;text-align:center;display:grid;place-items:center;min-height:66px}
+    .value-option.selected{border-color:var(--accent2);background:#f3f0ff;box-shadow:0 0 0 3px rgba(109,91,208,.10)}
+    .value-option input{position:absolute;opacity:0}
+    .explain-heads-up{margin:0 0 12px;padding:9px 11px;border-radius:11px;background:#fff8e8;border:1px solid #f2ddb5;color:#7c4b00;font-size:.86rem;font-weight:750}
+    .explain-wrap{margin-top:14px;background:#fffaf0;border:1px solid #f0d8ad;border-radius:13px;padding:14px}
+    .explain-badge{display:inline-block;background:#ffe8b7;color:#7c4b00;border-radius:999px;padding:4px 8px;font-size:.76rem;font-weight:850;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+    .lock-note{display:inline-block;margin:-7px 0 15px;padding:6px 9px;border-radius:9px;background:#f2f4f8;color:#5c667a;font-size:.82rem;font-weight:700}
+    .choice.locked{cursor:default}
+    .choice.locked:hover{transform:none;border-color:var(--line)}
+    .choice.locked.selected{border-color:var(--accent)}
+
+    .nav-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    .stat{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfcfe}
+    .stat__value{font-size:1.35rem;font-weight:900}
+    .stat__label{color:var(--sub);font-size:.83rem;margin-top:2px}
+
+    .summary-list{display:grid;gap:10px;margin-top:14px}
+    .summary-row{border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:white;display:grid;grid-template-columns:1.6fr .8fr .8fr 1.2fr;gap:10px;align-items:center;font-size:.9rem}
+    .summary-row strong{display:block}
+    .summary-small{color:var(--sub);font-size:.8rem}
+    .result-chip{display:inline-block;border-radius:999px;padding:4px 8px;font-weight:800;font-size:.76rem;background:var(--accent-soft);color:var(--accent)}
+
+    .reflection{display:grid;gap:16px;margin-top:16px}
+    .reflection-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fbfcfe}
+    .reflection-card label{margin-bottom:8px}
+    .complete-note{margin-top:12px;padding:11px 12px;border-radius:12px;font-weight:700;font-size:.9rem}
+    .complete-note.good{background:var(--good-soft);color:var(--good)}
+    .complete-note.bad{background:var(--danger-soft);color:var(--danger)}
+
+    .footer-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+
+    @media(max-width:760px){
+      .hero .steps{grid-template-columns:1fr 1fr}
+      .identity,.research-grid{grid-template-columns:1fr}
+      .choices{grid-template-columns:1fr 1fr}
+      .value-options{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .summary-row{grid-template-columns:1fr 1fr}
+      .price-strip{grid-template-columns:1fr}
+      .vs{display:none}
+    }
+    @media(max-width:520px){
+      main,.topbar__inner{padding-left:12px;padding-right:12px}
+      .title-row{display:block}.top-actions{margin-top:10px;justify-content:flex-start}
+      .progress-row{grid-template-columns:1fr}.progress-text{white-space:normal}
+      .choices{grid-template-columns:1fr}
+      .hero .steps{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr 1fr}
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="title-row">
+        <div>
+          <div class="eyebrow">Consumer Economics</div>
+          <h1>Value Comparison Challenge</h1>
+          <p class="subtitle">Predict prices, research real products, and decide what is actually worth the money.</p>
+        </div>
+        <div class="top-actions">
+          <button id="saveProgressBtn" class="btn" type="button">Save Progress</button>
+          <button id="loadProgressBtn" class="btn" type="button">Load Progress</button>
+          <input id="progressFile" type="file" accept=".json,application/json" hidden />
+          <button id="summaryBtn" class="btn btn-soft" type="button">Results</button>
+          <button id="resetBtn" class="btn btn-danger" type="button">Reset</button>
+        </div>
+      </div>
+      <p id="saveHelp" style="margin:8px 0 0;color:var(--sub);font-size:.82rem">To continue on another device: Save Progress, put the .json file in OneDrive, then use Load Progress here. Save again before leaving.</p>
+      <p id="fileStatus" role="status" aria-live="polite" style="margin:4px 0 0;color:var(--sub);font-size:.82rem"></p>
+      <div class="progress-row">
+        <div class="bar" aria-hidden="true"><span id="progressBar"></span></div>
+        <div id="progressText" class="progress-text" aria-live="polite">Round 1 of 8</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="challengeView">
+      <div class="card hero">
+        <h2>How the challenge works</h2>
+        <p>For each matchup, make a prediction first. Then research both products, compare the prices, and decide which one gives a shopper the better value.</p>
+        <div class="steps">
+          <div class="step-chip"><span>Step 1</span>Predict</div>
+          <div class="step-chip"><span>Step 2</span>Research</div>
+          <div class="step-chip"><span>Step 3</span>Reveal</div>
+          <div class="step-chip"><span>Step 4</span>Judge the Value</div>
+        </div>
+      </div>
+
+      <div class="card section identity">
+        <div>
+          <label for="studentName">Student name</label>
+          <input id="studentName" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+        <div>
+          <label for="workDate">Date</label>
+          <input id="workDate" type="date" />
+        </div>
+      </div>
+
+      <div class="card round-card">
+        <div class="round-head">
+          <div>
+            <h2 id="roundTitle" class="round-title">Round 1 of 8</h2>
+            <p id="roundKicker" class="round-kicker">Make your prediction before looking up either price.</p>
+          </div>
+          <div id="predictionPill" class="score-pill">Predictions: 0/0</div>
+        </div>
+
+        <div class="stage" id="predictStage">
+          <div class="stage-label"><span class="stage-num">1</span> Predict</div>
+          <p class="stage-note">Which product do you think costs more?</p>
+          <p id="predictionLockNote" class="lock-note hidden">🔒 Your original prediction is locked after you reveal the prices.</p>
+          <fieldset>
+            <legend class="sr-only">Choose the product you think costs more.</legend>
+            <div class="choices" id="predictChoices">
+              <label class="choice" data-predict="left">
+                <div class="choice__img"><img id="imgLeft" alt="" referrerpolicy="no-referrer" /></div>
+                <div class="choice__body">
+                  <div id="nameLeft" class="choice__name"></div>
+                  <div class="choice__tag">I think this costs more</div>
+                </div>
+                <input type="radio" name="prediction" value="left" />
+              </label>
+              <label class="choice" data-predict="right">
+                <div class="choice__img"><img id="imgRight" alt="" referrerpolicy="no-referrer" /></div>
+                <div class="choice__body">
+                  <div id="nameRight" class="choice__name"></div>
+                  <div class="choice__tag">I think this costs more</div>
+                </div>
+                <input type="radio" name="prediction" value="right" />
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="stage hidden" id="researchStage">
+          <div class="stage-label"><span class="stage-num">2</span> Research</div>
+          <p class="stage-note">Find a current price for each exact product and paste the product-page source.</p>
+          <div class="research-grid">
+            <div class="research-panel">
+              <h3 id="researchLeftTitle"></h3>
+              <div class="field">
+                <label for="leftPrice">Price</label>
+                <input id="leftPrice" type="text" inputmode="decimal" placeholder="$0.00" />
+              </div>
+              <div class="field">
+                <label for="leftUrl">Source</label>
+                <input id="leftUrl" type="url" placeholder="Paste product URL" />
+              </div>
+            </div>
+            <div class="research-panel">
+              <h3 id="researchRightTitle"></h3>
+              <div class="field">
+                <label for="rightPrice">Price</label>
+                <input id="rightPrice" type="text" inputmode="decimal" placeholder="$0.00" />
+              </div>
+              <div class="field">
+                <label for="rightUrl">Source</label>
+                <input id="rightUrl" type="url" placeholder="Paste product URL" />
+              </div>
+            </div>
+          </div>
+          <div id="validation" class="validation" aria-live="polite"></div>
+          <div class="stage-actions">
+            <button id="revealBtn" class="btn btn-primary" type="button" disabled>Reveal &amp; Compare</button>
+          </div>
+        </div>
+
+        <div class="stage hidden" id="revealStage">
+          <div class="stage-label"><span class="stage-num">3</span> Reveal</div>
+          <div id="revealBox" class="reveal-box"></div>
+          <div class="stage-actions"><button id="editResearchBtn" class="btn" type="button">Edit researched prices / sources</button></div>
+        </div>
+
+        <div class="stage hidden" id="valueStage">
+          <div class="stage-label"><span class="stage-num">4</span> Judge the Value</div>
+          <div class="value-explainer">
+            <strong>Which product is the better value for the money?</strong><br>
+            The cheaper product is not automatically the better value. A product that costs more may still be worth the extra money because of its quality, features, durability, performance, or other benefits.
+          </div>
+          <div id="explainHeadsUp" class="explain-heads-up hidden">✍️ This round will ask you to briefly explain your value choice.</div>
+          <fieldset>
+            <legend class="sr-only">Choose which product is the better value.</legend>
+            <div class="value-options" id="valueOptions">
+              <label class="value-option" data-value="left"><span id="valueLeftText"></span><input type="radio" name="valueChoice" value="left" /></label>
+              <label class="value-option" data-value="equal"><span>About equal in value</span><input type="radio" name="valueChoice" value="equal" /></label>
+              <label class="value-option" data-value="right"><span id="valueRightText"></span><input type="radio" name="valueChoice" value="right" /></label>
+            </div>
+          </fieldset>
+
+          <div id="explainWrap" class="explain-wrap hidden">
+            <div class="explain-badge">Explain this one</div>
+            <label id="valueReasonLabel" for="valueReason">Explain your value choice.</label>
+            <textarea id="valueReason" placeholder="Explain your thinking."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button id="prevBtn" class="btn" type="button">← Previous</button>
+        <button id="nextBtn" class="btn btn-primary" type="button" disabled>Next Round →</button>
+      </div>
+    </section>
+
+    <section id="summaryView" class="hidden">
+      <div class="card section">
+        <div id="summaryEyebrow" class="eyebrow">Challenge Complete</div>
+        <h2 id="summaryTitle" style="margin:2px 0 6px">Your Value Comparison Results</h2>
+        <p style="margin:0;color:var(--sub)">Review what you found, answer the three reflection questions, then download your submission PDF.</p>
+        <p id="summaryMeta" style="margin:8px 0 0;color:var(--sub);font-size:.92rem"></p>
+        <div id="statsGrid" class="stats-grid"></div>
+      </div>
+
+      <div class="card section" style="margin-top:16px">
+        <h3 style="margin:0">Comparison Summary</h3>
+        <div id="summaryList" class="summary-list"></div>
+      </div>
+
+      <div class="card section" style="margin-top:16px">
+        <h3 style="margin:0">Reflection</h3>
+        <div class="reflection">
+          <div class="reflection-card">
+            <label for="reflection1">1. Which comparison surprised you the most? Why?</label>
+            <textarea id="reflection1"></textarea>
+          </div>
+          <div class="reflection-card">
+            <label for="reflection2">2. Did the more expensive product usually seem like the better value? Why?</label>
+            <textarea id="reflection2"></textarea>
+          </div>
+          <div class="reflection-card">
+            <label for="reflection3">3. What factors besides price should someone compare before deciding which product to buy?</label>
+            <textarea id="reflection3"></textarea>
+          </div>
+        </div>
+        <div id="completeNote" class="complete-note bad">Answer all three reflection questions to unlock your submission PDF.</div>
+        <div class="footer-actions">
+          <button id="backBtn" class="btn" type="button">← Back to Comparisons</button>
+          <button id="downloadPdfBtn" class="btn btn-primary" type="button" disabled>⬇ Download Submission PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'value-comparison-challenge.v11';
+  const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="#8b95a7" font-family="Arial" font-size="22">Image unavailable</text></svg>`);
+
+  const items = [
+    { left:{ name:'Microsoft Xbox Series X – 1TB Digital Edition', image:'assets/xbox series x.webp' }, right:{ name:'Sony PlayStation 5 (PS5) Digital Console Slim', image:'assets/ps5.webp' } },
+    { left:{ name:'Nike Air Max 270', image:'assets/nike air max.webp' }, right:{ name:'Adidas Ultraboost', image:'assets/adidas ultraboost.webp' } },
+    { left:{ name:'Apple iPhone 16 Pro Max', image:'assets/iphone 16 pro max.webp' }, right:{ name:'Samsung Galaxy S25 Ultra', image:'assets/samsung s25 ultra.webp' } },
+    { left:{ name:'HP Envy 17.3" Laptop (Ultra 7-155H, 64GB RAM, 1TB SSD)', image:'assets/hp envy.webp' }, right:{ name:'15” MacBook Air M4 24 GB RAM 1TB SSD', image:'assets/macbook air.webp' } },
+    { left:{ name:'Dunkin’ Frozen Chocolate (M)', image:'assets/frozen-chocolate.webp' }, right:{ name:'Starbucks Double Chocolate Chip Frappuccino (Grande)', image:'assets/chocolate frap.webp' } },
+    { left:{ name:'Dyson V11 Vacuum', image:'assets/dyson vacuum.webp' }, right:{ name:'Shark Cordless PowerDetect Vacuum', image:'assets/shark vacuum.webp' } },
+    { left:{ name:'SAMSUNG 75" QLED Q60B Series', image:'assets/samsung tv.webp' }, right:{ name:'LG 75" UR9000 Series', image:'assets/lg tv.webp' } },
+    { left:{ name:'Apple Watch Series 10', image:'assets/apple watch.webp' }, right:{ name:'Samsung Galaxy Watch Ultra (2025)', image:'assets/samsung watch.webp' } }
+  ];
+
+  const TOTAL = items.length;
+  const defaultAnswer = () => ({ prediction:null, predictionLocked:false, leftPrice:'', leftUrl:'', rightPrice:'', rightUrl:'', revealed:false, valueChoice:null, valueReason:'' });
+  const defaultState = () => ({
+    currentIndex:0,
+    answers:{},
+    explainIds:[],
+    meta:{studentName:'',date:''},
+    reflections:['','',''],
+    view:'challenge'
+  });
+  let state = defaultState();
+  let saveTimer;
+
+  const $ = s => document.querySelector(s);
+  const els = {
+    challengeView:$('#challengeView'), summaryView:$('#summaryView'), summaryBtn:$('#summaryBtn'), resetBtn:$('#resetBtn'),
+    studentName:$('#studentName'), workDate:$('#workDate'), progressBar:$('#progressBar'), progressText:$('#progressText'),
+    roundTitle:$('#roundTitle'), roundKicker:$('#roundKicker'), predictionPill:$('#predictionPill'), predictionLockNote:$('#predictionLockNote'),
+    predictStage:$('#predictStage'), researchStage:$('#researchStage'), revealStage:$('#revealStage'), valueStage:$('#valueStage'),
+    imgLeft:$('#imgLeft'), imgRight:$('#imgRight'), nameLeft:$('#nameLeft'), nameRight:$('#nameRight'),
+    predictChoices:$('#predictChoices'), researchLeftTitle:$('#researchLeftTitle'), researchRightTitle:$('#researchRightTitle'),
+    leftPrice:$('#leftPrice'), leftUrl:$('#leftUrl'), rightPrice:$('#rightPrice'), rightUrl:$('#rightUrl'),
+    validation:$('#validation'), revealBtn:$('#revealBtn'), revealBox:$('#revealBox'), editResearchBtn:$('#editResearchBtn'),
+    valueOptions:$('#valueOptions'), valueLeftText:$('#valueLeftText'), valueRightText:$('#valueRightText'),
+    explainHeadsUp:$('#explainHeadsUp'), explainWrap:$('#explainWrap'), valueReasonLabel:$('#valueReasonLabel'), valueReason:$('#valueReason'), prevBtn:$('#prevBtn'), nextBtn:$('#nextBtn'),
+    statsGrid:$('#statsGrid'), summaryList:$('#summaryList'), reflections:[$('#reflection1'),$('#reflection2'),$('#reflection3')],
+    completeNote:$('#completeNote'), backBtn:$('#backBtn'), downloadPdfBtn:$('#downloadPdfBtn'),
+    summaryEyebrow:$('#summaryEyebrow'), summaryTitle:$('#summaryTitle'), summaryMeta:$('#summaryMeta')
+  };
+
+  function chooseExplainIds(){
+    const count = 2 + Math.floor(Math.random()*3); // 2, 3, or 4
+    const ids = Array.from({length:TOTAL},(_,i)=>i);
+    for(let i=ids.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [ids[i],ids[j]]=[ids[j],ids[i]];
+    }
+    return ids.slice(0,count).sort((a,b)=>a-b);
+  }
+
+  function todayLocal(){
+    const d=new Date();
+    const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function validatedState(data){
+    const object=v=>v && typeof v==='object' && !Array.isArray(v);
+    const text=v=>typeof v==='string' && v.length<=100000;
+    if(!object(data) || !Number.isInteger(data.currentIndex) || data.currentIndex<0 || data.currentIndex>=TOTAL ||
+       !object(data.answers) || !object(data.meta) || !text(data.meta.studentName) || !text(data.meta.date) ||
+       !Array.isArray(data.reflections) || data.reflections.length!==3 || !data.reflections.every(text) ||
+       !Array.isArray(data.explainIds) || data.explainIds.length<2 || data.explainIds.length>4 ||
+       new Set(data.explainIds).size!==data.explainIds.length ||
+       !data.explainIds.every(i=>Number.isInteger(i) && i>=0 && i<TOTAL) ||
+       (data.view!==undefined && !['challenge','summary'].includes(data.view))) throw new Error('Invalid progress');
+    const clean=defaultState();
+    clean.currentIndex=data.currentIndex;
+    clean.explainIds=[...data.explainIds];
+    clean.meta={studentName:data.meta.studentName,date:data.meta.date};
+    clean.reflections=[...data.reflections];
+    clean.view=data.view||'challenge';
+    for(const [id,a] of Object.entries(data.answers)){
+      if(!/^pair-[1-8]$/.test(id) || !object(a) ||
+         ![null,'left','right'].includes(a.prediction) || ![null,'left','right','equal'].includes(a.valueChoice) ||
+         typeof a.revealed!=='boolean' || typeof a.predictionLocked!=='boolean' ||
+         !['leftPrice','leftUrl','rightPrice','rightUrl','valueReason'].every(k=>text(a[k])) ||
+         (a.revealed && (!a.prediction || !a.predictionLocked || !researchValid(a))) ||
+         (a.predictionLocked && !a.prediction) || (a.valueChoice && !a.revealed)) throw new Error('Invalid answer');
+      clean.answers[id]=Object.fromEntries(Object.keys(defaultAnswer()).map(k=>[k,a[k]]));
+    }
+    return clean;
+  }
+
+  function downloadFile(blob,filename){
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url; link.download=filename;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }
+  function studentFilename(){
+    return (state.meta.studentName||'Student').replace(/[^A-Za-z0-9 _-]/g,'').trim() || 'Student';
+  }
+  function saveProgress(){
+    clearTimeout(saveTimer); persist();
+    const payload={activity:'value-comparison-challenge',version:1,savedAt:new Date().toISOString(),state};
+    try{
+      downloadFile(new Blob([JSON.stringify(payload)],{type:'application/json'}),`Value Comparison - ${studentFilename()} - Progress.json`);
+      $('#fileStatus').textContent='Progress file downloaded. Put it in OneDrive so you can open it on another device.';
+    }catch{
+      $('#fileStatus').textContent='Progress could not be downloaded. Try Save Progress again.';
+    }
+  }
+  async function loadProgress(event){
+    const file=event.target.files[0];
+    event.target.value='';
+    if(!file) return;
+    try{
+      if(file.size>2000000) throw new Error('File too large');
+      const payload=JSON.parse(await file.text());
+      if(payload.activity!=='value-comparison-challenge' || payload.version!==1) throw new Error('Wrong activity');
+      const next=validatedState(payload.state);
+      const hasWork=Object.keys(state.answers).length || state.meta.studentName.trim() || state.reflections.some(v=>v.trim());
+      if(hasWork && !confirm('Load this saved file and replace the work currently on this device? Save Progress first if you want to keep this work.')){
+        $('#fileStatus').textContent='Load canceled. Your current work is unchanged.'; return;
+      }
+      clearTimeout(saveTimer); state=next; persist();
+      const showSummary=state.view==='summary';
+      render(); if(showSummary) renderSummary();
+      $('#fileStatus').textContent='Progress loaded. You can continue where you left off.';
+    }catch{
+      $('#fileStatus').textContent='This is not a valid Value Comparison progress file. Choose the .json file from Save Progress. Your current work is unchanged.';
+    }
+  }
+
+  function load(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed=JSON.parse(raw);
+        state=validatedState(parsed);
+      }
+    }catch(e){ console.warn('Could not load saved progress.',e); }
+    if(!Array.isArray(state.explainIds) || !state.explainIds.length) state.explainIds=chooseExplainIds();
+    if(!state.meta) state.meta={studentName:'',date:''};
+    if(!state.meta.date) state.meta.date=todayLocal();
+    if(!Array.isArray(state.reflections)) state.reflections=['','',''];
+  }
+
+  function persist(){
+    try{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+      document.documentElement.dataset.saved='true';
+    }
+    catch(e){ console.warn('Could not save progress.',e); }
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); document.documentElement.dataset.saved='false'; saveTimer=setTimeout(persist,200); }
+
+  function getAnswer(i=state.currentIndex){
+    const id=`pair-${i+1}`;
+    return state.answers[id] || defaultAnswer();
+  }
+  function setAnswer(patch,i=state.currentIndex){
+    const id=`pair-${i+1}`;
+    state.answers[id]={...getAnswer(i),...patch};
+    scheduleSave();
+  }
+
+  function parsePrice(raw){
+    if(raw==null) return null;
+    const cleaned=String(raw).replace(/[^\d.-]/g,'').replace(/(?!^)-/g,'');
+    if(!/\d/.test(cleaned)) return null;
+    const n=Number(cleaned);
+    return Number.isFinite(n)&&n>=0?n:null;
+  }
+  function formatMoney(n){ return Number(n).toLocaleString(undefined,{style:'currency',currency:'USD'}); }
+  function normalizeUrl(raw){
+    let s=(raw||'').trim();
+    if(!s) return '';
+    if(/^https?:\/\//i.test(s)) return s;
+    if(/^\/\//.test(s)) return 'https:'+s;
+    if(/^[\w.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(s)) return 'https://'+s;
+    return s;
+  }
+  function validUrl(raw){
+    const candidate=normalizeUrl(raw);
+    try{ const u=new URL(candidate); return u.protocol==='http:'||u.protocol==='https:'; }
+    catch{return false;}
+  }
+  function researchValid(a){
+    return parsePrice(a.leftPrice)!==null && parsePrice(a.rightPrice)!==null && validUrl(a.leftUrl) && validUrl(a.rightUrl);
+  }
+  function roundComplete(a,i){
+    if(!a.revealed || !a.valueChoice) return false;
+    if(state.explainIds.includes(i) && !String(a.valueReason||'').trim()) return false;
+    return true;
+  }
+
+  function setImage(el,src){
+    el.src=(src||PLACEHOLDER).replace(/&amp;/g,'&');
+    el.onerror=()=>{el.onerror=null;el.src=PLACEHOLDER;};
+  }
+
+  function priceInfo(a){
+    const lp=parsePrice(a.leftPrice), rp=parsePrice(a.rightPrice);
+    if(lp===null||rp===null) return null;
+    const diff=Math.abs(lp-rp);
+    const cheaper=Math.min(lp,rp);
+    const pct=cheaper>0?(diff/cheaper)*100:null;
+    const expensiveSide=lp===rp?'equal':(lp>rp?'left':'right');
+    return {lp,rp,diff,pct,expensiveSide};
+  }
+
+  function predictionStats(){
+    let made=0,correct=0;
+    items.forEach((_,i)=>{
+      const a=getAnswer(i); const p=priceInfo(a);
+      if(a.revealed&&a.prediction&&p){
+        made++;
+        if(p.expensiveSide!=='equal'&&a.prediction===p.expensiveSide) correct++;
+      }
+    });
+    return {made,correct};
+  }
+
+  function completionStats(){
+    let complete=0;
+    items.forEach((_,i)=>{ if(roundComplete(getAnswer(i),i)) complete++; });
+    return complete;
+  }
+
+  function updateHeader(){
+    const complete=completionStats();
+    const pct=Math.round((complete/TOTAL)*100);
+    const ps=predictionStats();
+    els.progressBar.style.width=`${pct}%`;
+    els.progressText.textContent=`Round ${state.currentIndex+1} of ${TOTAL} • ${complete} complete • ${pct}%`;
+    els.predictionPill.textContent=`Predictions: ${ps.correct}/${ps.made}`;
+  }
+
+  function render(){
+    state.view='challenge';
+    els.challengeView.classList.remove('hidden');
+    els.summaryView.classList.add('hidden');
+    const item=items[state.currentIndex], a=getAnswer();
+
+    els.studentName.value=state.meta.studentName||'';
+    els.workDate.value=state.meta.date||'';
+    els.roundTitle.textContent=`Round ${state.currentIndex+1} of ${TOTAL}`;
+    els.roundKicker.textContent=a.revealed?'Compare the prices, then decide which product gives the better value.':'Make your prediction before looking up either price.';
+
+    setImage(els.imgLeft,item.left.image); setImage(els.imgRight,item.right.image);
+    els.imgLeft.alt=item.left.name; els.imgRight.alt=item.right.name;
+    els.nameLeft.textContent=item.left.name; els.nameRight.textContent=item.right.name;
+    els.researchLeftTitle.textContent=item.left.name; els.researchRightTitle.textContent=item.right.name;
+    els.valueLeftText.textContent=item.left.name; els.valueRightText.textContent=item.right.name;
+
+    els.predictChoices.querySelectorAll('.choice').forEach(c=>{
+      const side=c.dataset.predict;
+      c.classList.toggle('selected',a.prediction===side);
+      c.classList.toggle('locked',a.predictionLocked);
+      const radio=c.querySelector('input');
+      radio.checked=a.prediction===side;
+      radio.disabled=a.predictionLocked;
+    });
+    els.predictionLockNote.classList.toggle('hidden',!a.predictionLocked);
+
+    els.leftPrice.value=a.leftPrice||''; els.leftUrl.value=a.leftUrl||'';
+    els.rightPrice.value=a.rightPrice||''; els.rightUrl.value=a.rightUrl||'';
+
+    const hasPrediction=!!a.prediction;
+    els.researchStage.classList.toggle('hidden',!hasPrediction);
+    els.revealStage.classList.toggle('hidden',!a.revealed);
+    els.valueStage.classList.toggle('hidden',!a.revealed);
+
+    updateResearchValidation(a);
+    if(a.revealed) renderReveal(a,item);
+
+    els.valueOptions.querySelectorAll('.value-option').forEach(v=>{
+      const val=v.dataset.value;
+      v.classList.toggle('selected',a.valueChoice===val);
+      v.querySelector('input').checked=a.valueChoice===val;
+    });
+
+    const needsExplain=state.explainIds.includes(state.currentIndex);
+    els.explainHeadsUp.classList.toggle('hidden',!needsExplain);
+    els.explainWrap.classList.toggle('hidden',!(needsExplain && a.valueChoice));
+    if(needsExplain && a.valueChoice){
+      if(a.valueChoice==='equal'){
+        els.valueReasonLabel.textContent='Why do you think these products are about equal in value for the money?';
+        els.valueReason.placeholder='Explain what makes their overall value similar.';
+      }else{
+        const chosen=a.valueChoice==='left'?item.left.name:item.right.name;
+        els.valueReasonLabel.textContent=`Why do you think ${chosen} is the better value for the money?`;
+        els.valueReason.placeholder='Explain your thinking.';
+      }
+    }
+    els.valueReason.value=a.valueReason||'';
+
+    els.prevBtn.disabled=state.currentIndex===0;
+    els.nextBtn.textContent=state.currentIndex===TOTAL-1?'View Results →':'Next Round →';
+    els.nextBtn.disabled=!roundComplete(a,state.currentIndex);
+    updateHeader();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  function updateResearchValidation(a){
+    const problems=[];
+    if(parsePrice(a.leftPrice)===null) problems.push('Enter the first price.');
+    if(!validUrl(a.leftUrl)) problems.push(a.leftUrl ? 'Finish or correct the first source URL.' : 'Add the first source URL.');
+    if(parsePrice(a.rightPrice)===null) problems.push('Enter the second price.');
+    if(!validUrl(a.rightUrl)) problems.push(a.rightUrl ? 'Finish or correct the second source URL.' : 'Add the second source URL.');
+    if(!a.prediction){
+      els.validation.textContent='Make a prediction first.'; els.validation.className='validation bad'; els.revealBtn.disabled=true; return;
+    }
+    if(problems.length){
+      els.validation.textContent=problems.join(' '); els.validation.className='validation bad'; els.revealBtn.disabled=true;
+    }else{
+      els.validation.textContent=a.revealed?'Prices and sources saved.':'Ready to compare.';
+      els.validation.className='validation good'; els.revealBtn.disabled=a.revealed;
+      els.revealBtn.textContent=a.revealed?'Revealed':'Reveal & Compare';
+    }
+  }
+
+  function renderReveal(a,item){
+    const p=priceInfo(a); if(!p) return;
+    let title,body,icon,cls='reveal-box';
+    if(p.expensiveSide==='equal'){
+      title='It’s a tie!'; body='Both products have the same researched price.'; icon='🤝'; cls+=' surprise';
+    }else if(a.prediction===p.expensiveSide){
+      title='You predicted correctly!'; body=`Your prediction matched the prices you found.`; icon='🎯';
+    }else{
+      title='Surprise!'; body=`The other product costs more based on the prices you found.`; icon='😲'; cls+=' surprise';
+    }
+    const pctText=p.pct===null?'':` That is about ${p.pct.toFixed(1)}% more than the cheaper product.`;
+    els.revealBox.className=cls;
+    els.revealBox.innerHTML=`
+      <div class="reveal-head"><div class="reveal-icon">${icon}</div><div><h3>${title}</h3><p>${body}</p></div></div>
+      <div class="price-strip">
+        <div class="price-card"><div class="price-name">${escapeHtml(item.left.name)}</div><div class="price-value">${formatMoney(p.lp)}</div></div>
+        <div class="vs">vs.</div>
+        <div class="price-card"><div class="price-name">${escapeHtml(item.right.name)}</div><div class="price-value">${formatMoney(p.rp)}</div></div>
+      </div>
+      <div class="difference">Price difference: ${formatMoney(p.diff)}.${pctText}</div>`;
+  }
+
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+  function navigate(step){
+    const next=Math.max(0,Math.min(TOTAL-1,state.currentIndex+step));
+    if(next===state.currentIndex) return;
+    state.currentIndex=next; persist(); render();
+  }
+
+  function revealCurrent(){
+    const a=getAnswer();
+    if(!researchValid(a)) return;
+    setAnswer({
+      predictionLocked:true,
+      leftPrice:parsePrice(a.leftPrice).toFixed(2),
+      rightPrice:parsePrice(a.rightPrice).toFixed(2),
+      leftUrl:normalizeUrl(a.leftUrl),
+      rightUrl:normalizeUrl(a.rightUrl),
+      revealed:true,
+      valueChoice:null,
+      valueReason:''
+    });
+    persist(); render();
+    setTimeout(()=>els.revealStage.scrollIntoView({behavior:'smooth',block:'center'}),30);
+  }
+
+  function getOverallStats(){
+    const ps=predictionStats();
+    const completed=[];
+    let cheaper=0,moreExpensive=0,equalValue=0;
+    items.forEach((item,i)=>{
+      const a=getAnswer(i), p=priceInfo(a);
+      if(a.revealed&&p){
+        completed.push({i,item,a,p});
+        if(a.valueChoice==='equal') equalValue++;
+        else if(p.expensiveSide!=='equal'){
+          if(a.valueChoice===p.expensiveSide) moreExpensive++;
+          else if(a.valueChoice) cheaper++;
+        }
+      }
+    });
+    const byDiff=[...completed].sort((x,y)=>y.p.diff-x.p.diff);
+    return {
+      ps, completed, cheaper, moreExpensive, equalValue,
+      biggest:byDiff[0]||null,
+      closest:byDiff.length?[...completed].sort((x,y)=>x.p.diff-y.p.diff)[0]:null
+    };
+  }
+
+  function valueChoiceLabel(entry){
+    const {a,item}=entry;
+    if(a.valueChoice==='left') return item.left.name;
+    if(a.valueChoice==='right') return item.right.name;
+    if(a.valueChoice==='equal') return 'About equal';
+    return '—';
+  }
+
+  function renderSummary(){
+    state.view='summary'; scheduleSave();
+    els.challengeView.classList.add('hidden');
+    els.summaryView.classList.remove('hidden');
+    updateHeader(); // Keep the header/progress accurate when Results opens.
+    const complete=completionStats();
+    const allComparisonsDone=complete===TOTAL;
+    els.summaryEyebrow.textContent=allComparisonsDone?'Challenge Complete':'Results So Far';
+    els.summaryTitle.textContent=allComparisonsDone?'Your Value Comparison Results':'Your Value Comparison Progress';
+    const student=(state.meta.studentName||'').trim();
+    const date=state.meta.date||'';
+    els.summaryMeta.textContent=`Student: ${student||'—'}${date?' • Date: '+date:''}`;
+    const s=getOverallStats();
+    const accuracy=s.ps.made?Math.round((s.ps.correct/s.ps.made)*100):0;
+    const biggestLabel=s.biggest?`${formatMoney(s.biggest.p.diff)}`:'—';
+    const closestLabel=s.closest?`${formatMoney(s.closest.p.diff)}`:'—';
+    els.statsGrid.innerHTML=`
+      <div class="stat"><div class="stat__value">${s.ps.correct}/${s.ps.made}</div><div class="stat__label">Correct price predictions (${accuracy}%)</div></div>
+      <div class="stat"><div class="stat__value">${biggestLabel}</div><div class="stat__label">Largest price gap${s.biggest?` • Round ${s.biggest.i+1}`:''}</div></div>
+      <div class="stat"><div class="stat__value">${closestLabel}</div><div class="stat__label">Closest matchup${s.closest?` • Round ${s.closest.i+1}`:''}</div></div>
+      <div class="stat"><div class="stat__value">${s.moreExpensive}</div><div class="stat__label">Times the pricier item was chosen as better value</div></div>`;
+
+    els.summaryList.innerHTML=s.completed.map(entry=>{
+      const {i,item,a,p}=entry;
+      const correct=p.expensiveSide==='equal'?'Tie':(a.prediction===p.expensiveSide?'Correct':'Missed');
+      return `<div class="summary-row">
+        <div><strong>Round ${i+1}: ${escapeHtml(item.left.name)} vs. ${escapeHtml(item.right.name)}</strong><span class="summary-small">Better value: ${escapeHtml(valueChoiceLabel(entry))}</span></div>
+        <div><span class="result-chip">${correct}</span><span class="summary-small">Prediction</span></div>
+        <div><strong>${formatMoney(p.diff)}</strong><span class="summary-small">Price difference</span></div>
+        <div><strong>${formatMoney(p.lp)} / ${formatMoney(p.rp)}</strong><span class="summary-small">Researched prices</span></div>
+      </div>`;
+    }).join('');
+
+    els.reflections.forEach((el,i)=>el.value=state.reflections[i]||'');
+    updateReflectionStatus();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+
+  function updateReflectionStatus(){
+    const done=state.reflections.every(v=>String(v||'').trim());
+    const complete=completionStats();
+    const hasName=!!String(state.meta.studentName||'').trim();
+    els.downloadPdfBtn.disabled=!done || complete<TOTAL || !hasName;
+    if(complete<TOTAL){
+      els.completeNote.textContent='Complete all 8 comparisons before downloading your submission PDF.';
+      els.completeNote.className='complete-note bad';
+    }else if(!done){
+      els.completeNote.textContent='Answer all three reflection questions to unlock your submission PDF.';
+      els.completeNote.className='complete-note bad';
+    }else if(!hasName){
+      els.completeNote.textContent='Enter your name before downloading your submission PDF.';
+      els.completeNote.className='complete-note bad';
+    }else{
+      els.completeNote.textContent='Everything is complete. Download your submission PDF, then upload it to Canvas.';
+      els.completeNote.className='complete-note good';
+    }
+  }
+
+  // ---------------------------------------------------------------------------------
+  // Self-contained PDF export. This intentionally uses no external libraries so the
+  // activity keeps working inside Canvas even when a CDN or third-party script is blocked.
+  // ---------------------------------------------------------------------------------
+  function pdfAscii(raw){
+    return String(raw ?? '')
+      .replace(/[\u2018\u2019]/g,"'")
+      .replace(/[\u201C\u201D]/g,'"')
+      .replace(/[\u2013\u2014]/g,'-')
+      .replace(/\u2026/g,'...')
+      .replace(/\u2022/g,'-')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^\x20-\x7E]/g,'?');
+  }
+
+  function pdfEscape(raw){
+    return pdfAscii(raw).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  }
+
+  function wrapPdfText(raw,maxChars=88){
+    const text=pdfAscii(raw).replace(/\s+/g,' ').trim();
+    if(!text) return [''];
+    const words=text.split(' '), lines=[];
+    let line='';
+    words.forEach(word=>{
+      if(word.length>maxChars){
+        if(line){lines.push(line);line='';}
+        for(let i=0;i<word.length;i+=maxChars) lines.push(word.slice(i,i+maxChars));
+        return;
+      }
+      const trial=line?`${line} ${word}`:word;
+      if(trial.length>maxChars){lines.push(line);line=word;} else line=trial;
+    });
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  function makePdfBytes(){
+    const pages=[];
+    let ops=[], y=748;
+    const margin=48;
+
+    const finishPage=()=>{
+      if(ops.length){ pages.push(ops.join('\n')); ops=[]; }
+      y=748;
+    };
+    const ensure=(needed=18)=>{ if(y-needed<48) finishPage(); };
+    const line=(text,{x=margin,size=10,bold=false,leading=1.35}={})=>{
+      ensure(size*leading+2);
+      ops.push(`BT /${bold?'F2':'F1'} ${size} Tf 1 0 0 1 ${x} ${y.toFixed(1)} Tm (${pdfEscape(text)}) Tj ET`);
+      y-=size*leading;
+    };
+    const para=(text,{size=10,bold=false,indent=0,maxChars=88,gap=5}={})=>{
+      wrapPdfText(text,maxChars).forEach(t=>line(t,{x:margin+indent,size,bold}));
+      y-=gap;
+    };
+    const rule=()=>{ ensure(10); ops.push(`0.82 G 0.7 w ${margin} ${y.toFixed(1)} m ${612-margin} ${y.toFixed(1)} l S`); y-=12; };
+    const heading=text=>{ ensure(26); line(text,{size:14,bold:true,leading:1.25}); y-=4; };
+    const small=text=>para(text,{size:8,maxChars:108,gap:3});
+
+    const student=String(state.meta.studentName||'').trim();
+    const date=state.meta.date||'';
+    const stats=getOverallStats();
+    const accuracy=stats.ps.made?Math.round((stats.ps.correct/stats.ps.made)*100):0;
+
+    line('VALUE COMPARISON CHALLENGE',{size:18,bold:true,leading:1.2});
+    line('Consumer Economics - Submission',{size:10,bold:true});
+    y-=4;
+    line(`Student: ${student}`);
+    line(`Date: ${date}`);
+    rule();
+
+    heading('Results at a Glance');
+    para(`Price predictions: ${stats.ps.correct} of ${stats.ps.made} correct (${accuracy}%).`,{gap:2});
+    if(stats.biggest) para(`Largest price gap: ${formatMoney(stats.biggest.p.diff)} - Round ${stats.biggest.i+1}.`,{gap:2});
+    if(stats.closest) para(`Closest matchup: ${formatMoney(stats.closest.p.diff)} - Round ${stats.closest.i+1}.`,{gap:2});
+    para(`Times the pricier item was chosen as the better value: ${stats.moreExpensive}.`,{gap:8});
+    rule();
+
+    heading('Comparison Summary');
+    items.forEach((item,i)=>{
+      const a=getAnswer(i), p=priceInfo(a);
+      if(!a.revealed || !p) return;
+      ensure(120);
+      para(`Round ${i+1}: ${item.left.name} vs. ${item.right.name}`,{size:11,bold:true,maxChars:72,gap:3});
+      const predicted=a.prediction==='left'?item.left.name:item.right.name;
+      const predResult=p.expensiveSide==='equal'?'Tie':(a.prediction===p.expensiveSide?'Correct':'Missed');
+      para(`Prediction: ${predicted} (${predResult})`,{gap:2});
+      para(`${item.left.name}: ${formatMoney(p.lp)}`,{gap:1});
+      small(`Source: ${normalizeUrl(a.leftUrl)}`);
+      para(`${item.right.name}: ${formatMoney(p.rp)}`,{gap:1});
+      small(`Source: ${normalizeUrl(a.rightUrl)}`);
+      para(`Price difference: ${formatMoney(p.diff)}${p.pct!==null?` (${Math.round(p.pct)}% more than the cheaper item)`:''}.`,{gap:2});
+      para(`Better value choice: ${valueChoiceLabel({i,item,a,p})}.`,{gap:2});
+      if(String(a.valueReason||'').trim()) para(`Why: ${a.valueReason}`,{indent:10,maxChars:84,gap:4});
+      y-=4;
+      rule();
+    });
+
+    heading('Reflection');
+    const questions=[
+      '1. Which comparison surprised you the most? Why?',
+      '2. Did the more expensive product usually seem like the better value? Why?',
+      '3. What factors besides price should someone compare before deciding which product to buy?'
+    ];
+    questions.forEach((q,i)=>{
+      ensure(70);
+      para(q,{size:10,bold:true,gap:3});
+      para(state.reflections[i]||'',{indent:10,maxChars:84,gap:10});
+    });
+
+    finishPage();
+
+    // Add page numbers after page count is known.
+    const totalPages=pages.length;
+    pages.forEach((content,i)=>{
+      pages[i]=content+`\nBT /F1 8 Tf 1 0 0 1 48 25 Tm (Value Comparison Challenge - Page ${i+1} of ${totalPages}) Tj ET`;
+    });
+
+    const objects=[];
+    objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+    const kids=[];
+    objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+    objects[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
+    pages.forEach((content,i)=>{
+      const pageNum=5+i*2, contentNum=6+i*2;
+      kids.push(`${pageNum} 0 R`);
+      objects[pageNum]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentNum} 0 R >>`;
+      objects[contentNum]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+    });
+    objects[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+
+    let pdf='%PDF-1.4\n% Self-contained student submission\n';
+    const offsets=[0];
+    for(let i=1;i<objects.length;i++){
+      offsets[i]=pdf.length;
+      pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`;
+    }
+    const xref=pdf.length;
+    pdf+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+    for(let i=1;i<objects.length;i++) pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;
+    pdf+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new TextEncoder().encode(pdf);
+  }
+
+  function downloadSubmissionPdf(){
+    const done=state.reflections.every(v=>String(v||'').trim());
+    const complete=completionStats();
+    const student=String(state.meta.studentName||'').trim();
+    if(complete<TOTAL || !done || !student){ updateReflectionStatus(); return; }
+
+    // Persist the latest textarea values before creating the file.
+    els.reflections.forEach((el,i)=>state.reflections[i]=el.value);
+    persist();
+
+    try{
+      const bytes=makePdfBytes();
+      const blob=new Blob([bytes],{type:'application/pdf'});
+      const url=URL.createObjectURL(blob);
+      const safeName=pdfAscii(student).replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,' ') || 'Student';
+      const a=document.createElement('a');
+      a.href=url;
+      a.download=`Value Comparison - ${safeName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      els.completeNote.textContent='PDF downloaded. Upload that file to the Canvas assignment.';
+      els.completeNote.className='complete-note good';
+    }catch(err){
+      console.error('PDF download failed.',err);
+      els.completeNote.textContent='The PDF could not be created. Try reloading the activity and downloading again.';
+      els.completeNote.className='complete-note bad';
+    }
+  }
+
+  function resetAll(){
+    if(!confirm('Reset the entire activity? This will erase all saved answers and reflections.')) return;
+    state=defaultState(); state.explainIds=chooseExplainIds(); state.meta.date=todayLocal();
+    els.reflections.forEach(el=>{el.value='';});
+    try{localStorage.removeItem(STORAGE_KEY);}catch{}
+    clearTimeout(saveTimer); persist();
+    $('#fileStatus').textContent='';
+    render();
+  }
+
+  els.predictChoices.addEventListener('click',e=>{
+    const c=e.target.closest('.choice'); if(!c) return;
+    const a=getAnswer();
+    if(a.predictionLocked) return; // original prediction stays locked after the first reveal
+    setAnswer({prediction:c.dataset.predict}); render();
+    setTimeout(()=>els.researchStage.scrollIntoView({behavior:'smooth',block:'start'}),30);
+  });
+
+  [els.leftPrice,els.leftUrl,els.rightPrice,els.rightUrl].forEach(el=>{
+    el.addEventListener('input',()=>{
+      const a=getAnswer(); if(a.revealed) return;
+      setAnswer({
+        leftPrice:els.leftPrice.value,
+        leftUrl:els.leftUrl.value,
+        rightPrice:els.rightPrice.value,
+        rightUrl:els.rightUrl.value
+      });
+      updateResearchValidation(getAnswer());
+    });
+    el.addEventListener('blur',()=>{
+      const a=getAnswer(); if(a.revealed) return;
+      if(el===els.leftPrice||el===els.rightPrice){ const n=parsePrice(el.value); if(n!==null) el.value=n.toFixed(2); }
+      if(el===els.leftUrl||el===els.rightUrl) el.value=normalizeUrl(el.value);
+      setAnswer({leftPrice:els.leftPrice.value,leftUrl:els.leftUrl.value,rightPrice:els.rightPrice.value,rightUrl:els.rightUrl.value});
+      updateResearchValidation(getAnswer());
+    });
+  });
+
+  els.revealBtn.addEventListener('click',revealCurrent);
+  els.editResearchBtn.addEventListener('click',()=>{
+    const a=getAnswer();
+    setAnswer({revealed:false,valueChoice:null,valueReason:'',predictionLocked:true});
+    render();
+    setTimeout(()=>els.researchStage.scrollIntoView({behavior:'smooth',block:'start'}),30);
+  });
+
+  els.valueOptions.addEventListener('click',e=>{
+    const v=e.target.closest('.value-option'); if(!v) return;
+    const a=getAnswer();
+    if(!a.revealed) return;
+    const nextChoice=v.dataset.value;
+    const choiceChanged=a.valueChoice && a.valueChoice!==nextChoice;
+    setAnswer({valueChoice:nextChoice, valueReason:choiceChanged?'':a.valueReason});
+    render();
+    setTimeout(()=>els.valueStage.scrollIntoView({behavior:'smooth',block:'center'}),30);
+  });
+
+  els.valueReason.addEventListener('input',()=>{
+    setAnswer({valueReason:els.valueReason.value});
+    els.nextBtn.disabled=!roundComplete(getAnswer(),state.currentIndex);
+    updateHeader(); // Explanation text can be the final requirement for a round.
+  });
+
+  els.studentName.addEventListener('input',()=>{
+    state.meta.studentName=els.studentName.value;
+    scheduleSave();
+    if(!els.summaryView.classList.contains('hidden')){
+      els.summaryMeta.textContent=`Student: ${(state.meta.studentName||'').trim()||'—'}${state.meta.date?' • Date: '+state.meta.date:''}`;
+      updateReflectionStatus();
+    }
+  });
+  els.workDate.addEventListener('input',()=>{
+    state.meta.date=els.workDate.value;
+    scheduleSave();
+    if(!els.summaryView.classList.contains('hidden')) els.summaryMeta.textContent=`Student: ${(state.meta.studentName||'').trim()||'—'}${state.meta.date?' • Date: '+state.meta.date:''}`;
+  });
+
+  els.prevBtn.addEventListener('click',()=>navigate(-1));
+  els.nextBtn.addEventListener('click',()=>{
+    if(!roundComplete(getAnswer(),state.currentIndex)) return;
+    persist();
+    if(state.currentIndex===TOTAL-1) renderSummary(); else navigate(1);
+  });
+  els.summaryBtn.addEventListener('click',renderSummary);
+  els.backBtn.addEventListener('click',render);
+  els.resetBtn.addEventListener('click',resetAll);
+  $('#saveProgressBtn').addEventListener('click',saveProgress);
+  $('#loadProgressBtn').addEventListener('click',()=>$('#progressFile').click());
+  $('#progressFile').addEventListener('change',loadProgress);
+  window.addEventListener('pagehide',persist);
+  els.downloadPdfBtn.addEventListener('click',downloadSubmissionPdf);
+
+  els.reflections.forEach((el,i)=>{
+    el.addEventListener('input',()=>{state.reflections[i]=el.value; scheduleSave(); updateReflectionStatus();});
+  });
+
+  load();
+  const showSummary=state.view==='summary';
+  render();
+  if(showSummary) renderSummary();
+})();
+</script>
+</body>
+</html>
